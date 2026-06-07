@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  margin: 0;
+  background: transparent;
+  font-family: Arial;
+  color: white;
+}
+
+.container {
+  width: 320px;
+  height: 28px;
+  border: 2px solid white;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(to right, #00ff00, #ffff00, #ff0000);
+  transition: width 0.15s ease;
+}
+
+.text {
+  margin-top: 6px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div id="bar" class="bar"></div>
+</div>
+<div id="text">Stress: 0</div>
+
+<script>
+let ws = new WebSocket("wss://YOUR_PULSOID_WS_URL");
+
+let stress = 0;
+
+ws.onmessage = (msg) => {
+    let data = JSON.parse(msg.data);
+    let hr = data.hr;
+
+    let x = Math.max(0, hr - 60);
+
+    let target = Math.pow(x, 1.25) * 1.6;
+    target = Math.min(100, target);
+
+    // smoothing
+    stress = stress * 0.85 + target * 0.15;
+
+    document.getElementById("bar").style.width = stress + "%";
+    document.getElementById("text").innerText = "Stress: " + Math.round(stress);
+};
+</script>
+</body>
+</html>
